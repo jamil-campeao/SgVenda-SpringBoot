@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Gerenciamento de Clientes</title>
+ <!-- Bootstrap CSS -->
+ <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css"
+rel="stylesheet">
+</head>
+<body class="bg-light">
+ <div class="container mt-5">
+ <h1 class="text-center mb-4">Gerenciamento de Clientes</h1>
+ <!-- Formulário -->
+ <div class="card shadow-sm mb-4">
+ <div class="card-header">Cadastrar Cliente</div>
+ <div class="card-body">
+ <form id="clienteForm">
+ <input type="hidden" id="idCliente">
+<div class="mb-3">
+ <label for="nome" class="form-label">Nome</label>
+<input type="text" id="nome" class="form-control" required>
+ </div>
+<div class="mb-3">
+ <label for="cpf" class="form-label">CPF</label>
+<input type="text" id="cpf" class="form-control" required>
+ </div>
+<div class="mb-3">
+ <label for="fone" class="form-label">Telefone</label>
+<input type="text" id="fone" class="form-control">
+ </div>
+<button type="submit" class="btn btn-primary">Salvar</button>
+ </form>
+ </div>
+ </div>
+ <!-- Lista de Clientes -->
+ <div class="card shadow-sm">
+ <div class="card-header">Lista de Clientes</div>
+ <div class="card-body">
+ <table class="table table-striped">
+ <thead>
+ <tr>
+ <th>ID</th>
+<th>Nome</th>
+<th>CPF</th>
+<th>Telefone</th>
+<th>Ações</th>
+ </tr>
+ </thead>
+<tbody id="clientesTable"></tbody>
+ </table>
+ </div>
+ </div>
+ </div>
+ <!-- Bootstrap JS -->
+ <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-
+alpha3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const API_URL = "http://localhost:8080/clientes"; // URL da API
+// Carregar a lista de clientes
+async function carregarClientes() {
+ const response = await fetch(API_URL);
+ const clientes = await response.json();
+ const tabela = document.getElementById("clientesTable");
+ tabela.innerHTML = "";
+ clientes.forEach(cliente => {
+ const row = document.createElement("tr");
+ row.innerHTML = `
+ <td>${cliente.idCliente}</td>
+ <td>${cliente.nome}</td>
+ <td>${cliente.cpf}</td>
+ <td>${cliente.fone}</td>
+ <td>
+ <button class="btn btn-warning btn-sm me-2"
+onclick="editarCliente(${cliente.idCliente})">Editar</button>
+ <button class="btn btn-danger btn-sm"
+onclick="deletarCliente(${cliente.idCliente})">Deletar</button>
+ </td>
+ `;
+ tabela.appendChild(row);
+ });
+}
+// Criar ou atualizar cliente
+async function salvarCliente(event) {
+ event.preventDefault();
+ const id = document.getElementById("idCliente").value;
+ const nome = document.getElementById("nome").value;
+ const cpf = document.getElementById("cpf").value;
+ const fone = document.getElementById("fone").value;
+ const cliente = { nome, cpf, fone };
+ const method = id ? "PUT" : "POST";
+ const url = id ? `${API_URL}/${id}` : API_URL;
+ await fetch(url, {
+ method,
+ headers: {
+ "Content-Type": "application/json",
+ },
+ body: JSON.stringify(cliente),
+ });
+ // Resetar o formulário e limpar o campo ID
+ document.getElementById("clienteForm").reset();
+ document.getElementById("idCliente").value = ""; // Limpa o ID para criação de novos
+clientes
+ carregarClientes();
+}
+// Editar cliente
+async function editarCliente(id) {
+ const response = await fetch(`${API_URL}/${id}`);
+ const cliente = await response.json();
+ document.getElementById("idCliente").value = cliente.idCliente;
+ document.getElementById("nome").value = cliente.nome;
+ document.getElementById("cpf").value = cliente.cpf;
+ document.getElementById("fone").value = cliente.fone;
+}
+// Deletar cliente
+async function deletarCliente(id) {
+ await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+ carregarClientes();
+}
+// Event listeners
+document.getElementById("clienteForm").addEventListener("submit", salvarCliente);
+// Inicializar
+carregarClientes();
+</script>
+</body>
+</html>
